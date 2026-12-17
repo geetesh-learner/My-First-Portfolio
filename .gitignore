@@ -1,0 +1,7 @@
+# OS files
+.DS_Store
+
+# Audio kept local-only by default so unlicensed/OST tracks are not pushed
+# to public GitHub or Vercel. Remove this line only if your audio file is
+# royalty-free or licensed for public redistribution.
+assets/audio/

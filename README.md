@@ -1,81 +1,48 @@
-# Geetesh — Professional Developer Portfolio
+# Geetesh — Personal Portfolio
 
-> **Target**: First-Year Undergraduate in Computer Science & Artificial Intelligence (CS & AI)  
-> **Institution**: Newton School of Technology (NST), in partnership with Rishihood University, Sonipat, Haryana, India (Cohort 2026–2030)  
-> **Trajectory**: Systems Engineering, Local AI Inference Pipelines, and GSoC 2027 Contributor  
+Minimalist personal portfolio for **Geetesh**, a first-year B.Tech student in Computer Science at Newton School of Technology (NST), in partnership with Rishihood University, Sonipat, Haryana, India.
 
----
+Built with plain HTML5, modular CSS3, and Vanilla ES6+ JavaScript — zero build step, ready for GitHub + Vercel.
 
-## ⚡ Architectural Principles
+## Structure
 
-- **Zero-Dependency Core**: Built with pure semantic HTML5, modular CSS3 custom tokens, and Vanilla ES6+ JavaScript modules.
-- **Ultra-High Performance**: 100/100 Lighthouse baseline, instant first-contentful paint (FCP), zero JavaScript bundler bloat.
-- **Tactile "Glide" UI**:
-  - Sticky glass navigation dock with live status beacon.
-  - Theme switcher with a **Radial Ripple Eclipse** transition powered by the modern View Transitions API.
-  - Live command center terminal reflecting active development sprint.
-  - Interactive **Architecture Flow Inspector** demonstrating the zero-telemetry local inference pipeline of the flagship Streamlit + Ollama + Gemma prototype.
-  - Bespoke **Interactive Feedback Terminal** at the footer allowing visitors (recruiters, engineers, peers) to record structured feedback with instant local digital receipt generation.
-
----
-
-## 📁 Repository Layout
-
-```
+```text
 Portfolio/
-├── index.html              # Semantic single-page application structure
-├── vercel.json             # Vercel edge deployment configuration with security headers
+├── index.html            # Single-page dossier layout (Prologue, Act I–IV, Footer)
+├── vercel.json           # Security headers and static caching rules
+├── .gitignore            # Excludes .DS_Store and local-only assets/audio/
+├── assets/
+│   ├── hallway-dusk.jpg  # Dark (Dusk) mode hallway backdrop
+│   ├── hallway-day.jpg   # Light (Day / OAA) mode hallway backdrop
+│   └── audio/            # Optional local audio (gitignored by default)
 ├── css/
-│   ├── design-tokens.css   # Color palette (Obsidian & Electric Cyan), typography, spacing
-│   ├── base.css            # HTML/body resets, reading progress bar, view transitions
-│   ├── components.css      # Floating nav dock, terminal card, project cards, arsenal
-│   ├── feedback.css        # Interactive feedback widget, stepped gauge, digital receipt
-│   └── animations.css      # Keyframes, pulse beacons, responsive layout breakpoints
-├── js/
-│   ├── app.js              # Application entry point, scroll progress, navigation spy
-│   ├── theme.js            # Dark/Light switcher with radial ripple eclipse animation
-│   ├── interactions.js     # Architecture flow inspector and 1-click clipboard helpers
-│   └── feedback-engine.js  # Reactive 1-10 rating, multi-select tags, receipt generator
-└── README.md
+│   ├── design-tokens.css # Dusk & Day tokens
+│   ├── base.css          # Reset, fixed bg stage, blueprint grid, chamfer shells
+│   ├── layout.css        # Nav bar, Hero, About, Focus, Project, Footer
+│   ├── evaluation.css    # Structured Peer Evaluation form & receipt
+│   └── motion.css        # GPU-only reveals, view transitions, breakpoints
+└── js/
+    ├── app.js            # Native scroll progress, parallax, spy, reveals, menu
+    ├── theme.js          # Dusk <-> Day radial-ripple toggle + localStorage
+    ├── audio.js          # Fade in/out audio toggle (hides cleanly if missing)
+    ├── project.js        # Clickable 3-node Local AI Chat flow inspector
+    └── evaluation.js     # Structured non-text feedback + local receipt & copy
 ```
 
----
-
-## 🚀 Local Development
-
-To run the site locally on your workstation:
+## Local Preview
 
 ```bash
-# Option 1: Python 3 built-in static server
-python3 -m http.server 3000
-
-# Option 2: Node npx serve
-npx serve .
+python3 -m http.server 3456
 ```
 
-Open `http://localhost:3000` in your browser.
+Open `http://localhost:3456`.
 
----
+## Audio Note
 
-## 🌐 Deploying to Vercel
+`assets/audio/` is listed in `.gitignore` by default so unlicensed/OST files are not pushed to a public GitHub repository or Vercel deployment. On a deploy without that file, the audio button hides automatically.
 
-### Step 1: Push to GitHub
-```bash
-git init
-git add .
-git commit -m "feat: initial commit of high-performance portfolio with interactive feedback engine"
-git branch -M main
-git remote add origin https://github.com/geetesh-learner/<YOUR-REPO-NAME>.git
-git push -u origin main
-```
+## Deploy to Vercel
 
-### Step 2: Deploy on Vercel
-1. Go to [vercel.com/new](https://vercel.com/new).
-2. Connect your GitHub account and import your portfolio repository.
-3. Keep default settings (Framework Preset: **Other**, Root Directory: `./`).
-4. Click **Deploy**.
+Push to GitHub, import the repository in [vercel.com/new](https://vercel.com/new), keep Framework Preset as **Other** and Root Directory as `./`, then deploy.
 
----
-
-## 📄 License & Attribution
-Validated on **02-11-2026**. Built with pure web standards.
+Last content validation: `02-11-2026`.

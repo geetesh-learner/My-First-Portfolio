@@ -1,103 +1,96 @@
 /* ==========================================================================
-   THEME SWITCHER MODULE
-   Radial ripple eclipse transition using View Transitions API + localStorage
+   THEME CONTROLLER — Dusk (Dark) <-> Day / OAA (Light)
+   Radial-ripple transition via View Transitions API with localStorage sync
    ========================================================================== */
 
-export function initTheme() {
-  const toggleBtn = document.getElementById('theme-toggle-btn');
-  const root = document.documentElement;
-  
-  // Stored theme or system preference
-  const savedTheme = localStorage.getItem('geetesh_portfolio_theme');
-  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const initialTheme = savedTheme || (systemPrefersDark ? 'dark' : 'dark'); // Default to dark obsidian
+const STORAGE_KEY = 'geetesh_theme';
 
-  applyTheme(initialTheme, false);
+const SUN_ICON = `
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"></circle>
+    <line x1="12" y1="2" x2="12" y2="5"></line>
+    <line x1="12" y1="19" x2="12" y2="22"></line>
+    <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+    <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+    <line x1="2" y1="12" x2="5" y2="12"></line>
+    <line x1="19" y1="12" x2="22" y2="12"></line>
+    <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+    <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+  </svg>
+`;
+
+const MOON_ICON = `
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+  </svg>
+`;
+
+export function initTheme() {
+  const root = document.documentElement;
+  const toggleBtn = document.getElementById('theme-toggle');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function applyTheme(theme, persist) {
+    root.setAttribute('data-theme', theme);
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'day' ? '#f6f4ef' : '#09090d');
+    }
+    if (toggleBtn) {
+      const nextLabel = theme === 'day' ? 'Switch to Dusk mode' : 'Switch to Day mode';
+      toggleBtn.innerHTML = theme === 'day' ? MOON_ICON : SUN_ICON;
+      toggleBtn.setAttribute('aria-label', nextLabel);
+      toggleBtn.setAttribute('title', nextLabel);
+    }
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_KEY, theme);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+  }
+
+  const initial = root.getAttribute('data-theme') === 'day' ? 'day' : 'dusk';
+  applyTheme(initial, false);
 
   if (!toggleBtn) return;
 
   toggleBtn.addEventListener('click', (e) => {
-    const currentTheme = root.getAttribute('data-theme') || 'dark';
-    const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    const current = root.getAttribute('data-theme') === 'day' ? 'day' : 'dusk';
+    const next = current === 'day' ? 'dusk' : 'day';
 
-    // Support View Transitions API with circular ripple if available
-    if (document.startViewTransition) {
-      const x = e.clientX;
-      const y = e.clientY;
-      const endRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y)
+    if (!document.startViewTransition || reduceMotion.matches) {
+      applyTheme(next, true);
+      return;
+    }
+
+    const rect = toggleBtn.getBoundingClientRect();
+    const x = e.clientX || rect.left + rect.width / 2;
+    const y = e.clientY || rect.top + rect.height / 2;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = document.startViewTransition(() => {
+      applyTheme(next, true);
+    });
+
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`
+          ]
+        },
+        {
+          duration: 520,
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          pseudoElement: '::view-transition-new(root)'
+        }
       );
-
-      root.style.setProperty('--ripple-x', `${x}px`);
-      root.style.setProperty('--ripple-y', `${y}px`);
-
-      const transition = document.startViewTransition(() => {
-        applyTheme(nextTheme, true);
-      });
-
-      transition.ready.then(() => {
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${endRadius}px at ${x}px ${y}px)`
-            ]
-          },
-          {
-            duration: 500,
-            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-            pseudoElement: '::view-transition-new(root)'
-          }
-        );
-      });
-    } else {
-      // Fallback smooth CSS transition
-      applyTheme(nextTheme, true);
-    }
+    }).catch(() => {});
   });
-
-  function applyTheme(theme, save = false) {
-    if (theme === 'light') {
-      root.setAttribute('data-theme', 'light');
-      updateIcon('light');
-    } else {
-      root.removeAttribute('data-theme');
-      updateIcon('dark');
-    }
-    if (save) {
-      localStorage.setItem('geetesh_portfolio_theme', theme);
-    }
-  }
-
-  function updateIcon(theme) {
-    if (!toggleBtn) return;
-    if (theme === 'light') {
-      // Show Moon icon (to switch back to dark)
-      toggleBtn.innerHTML = `
-        <svg class="theme-toggle-icon" viewBox="0 0 24 24">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-      `;
-      toggleBtn.setAttribute('title', 'Switch to Dark Mode');
-      toggleBtn.setAttribute('aria-label', 'Switch to Dark Mode');
-    } else {
-      // Show Sun icon (to switch to light)
-      toggleBtn.innerHTML = `
-        <svg class="theme-toggle-icon" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-      `;
-      toggleBtn.setAttribute('title', 'Switch to Light Mode');
-      toggleBtn.setAttribute('aria-label', 'Switch to Light Mode');
-    }
-  }
 }

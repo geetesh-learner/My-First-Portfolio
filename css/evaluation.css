@@ -1,0 +1,256 @@
+/* ==========================================================================
+   ACT IV — PEER EVALUATION (Structured non-text feedback + RECORDED receipt)
+   Unselected defaults: zero pre-filled score or tags
+   ========================================================================== */
+
+.eval-inner {
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.eval-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.eval-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3.2vw, 2.45rem);
+  color: var(--text);
+}
+
+.eval-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.55rem;
+}
+
+.eval-row-identity {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  gap: 1.25rem;
+  align-items: end;
+}
+
+.eval-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.eval-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.eval-label .req {
+  color: var(--accent-text);
+}
+
+.eval-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 0.9rem;
+  background: var(--surface-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.92rem;
+  transition: border-color var(--t-fast) ease;
+}
+
+.eval-input::placeholder {
+  color: var(--text-muted);
+}
+
+.eval-input:focus {
+  outline: none;
+  border-color: var(--accent-border);
+}
+
+.option-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.option-btn {
+  padding: 0.54rem 0.9rem;
+  border: 1px solid var(--border);
+  background: var(--surface-input);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: border-color var(--t-fast) ease, color var(--t-fast) ease, background var(--t-fast) ease;
+}
+
+.option-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.option-btn.is-selected {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* 1–10 Discrete Rating Boxes */
+.rating-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.45rem;
+  max-width: 560px;
+}
+
+.rating-box {
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--surface-input);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  transition: border-color var(--t-fast) ease, background var(--t-fast) ease, color var(--t-fast) ease;
+}
+
+.rating-box:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.rating-box.is-selected {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.rating-hint {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  min-height: 1.15rem;
+}
+
+.eval-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.eval-note {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+.eval-error {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent-text);
+  min-height: 1.1rem;
+}
+
+/* --------------------------------------------------------------------------
+   RECORDED Receipt State
+   -------------------------------------------------------------------------- */
+.receipt {
+  display: none;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.receipt.is-visible {
+  display: flex;
+  animation: receiptIn 0.36s var(--ease-out) both;
+}
+
+@keyframes receiptIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.receipt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  border: 1.5px solid var(--accent);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.receipt-rows {
+  list-style: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-input);
+}
+
+.receipt-rows li {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 0.75rem;
+  padding: 0.78rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.receipt-rows li:last-child {
+  border-bottom: none;
+}
+
+.receipt-key {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.receipt-val {
+  color: var(--text);
+}
+
+.receipt-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.copy-feedback {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent-text);
+}

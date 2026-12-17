@@ -1,893 +1,430 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dusk">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Geetesh — CS &amp; AI Undergraduate | Engineering Foundations &amp; Local AI</title>
-  
-  <!-- Meta & SEO Tags -->
-  <meta name="description" content="Personal portfolio of Geetesh, first-year CS & AI student at Newton School of Technology (NST) in partnership with Rishihood University. Focused on engineering foundations, Python, local model inference, and open-source software.">
-  <meta name="author" content="Geetesh">
-  <meta name="theme-color" content="#07080c">
-  
-  <!-- Preload Google Fonts -->
+  <title>Geetesh — Computer Science Undergrad</title>
+  <meta name="description" content="Personal portfolio of Geetesh, a first-year B.Tech student in Computer Science at Newton School of Technology, in partnership with Rishihood University.">
+  <meta name="theme-color" content="#09090d">
+
+  <!-- Apply saved theme before paint to avoid flash -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('geetesh_theme');
+        var theme = saved === 'day' ? 'day' : 'dusk';
+        document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'day') {
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#f6f4ef');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <!-- Core Stylesheets -->
   <link rel="stylesheet" href="css/design-tokens.css">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/visuals.css">
-  <link rel="stylesheet" href="css/feedback.css">
-  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/evaluation.css">
+  <link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
 
-  <!-- Interactive 60fps Particle Canvas & Aurora Mesh -->
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
-  <div class="aurora-container" aria-hidden="true">
-    <div class="aurora-orb orb-cyan"></div>
-    <div class="aurora-orb orb-violet"></div>
-    <div class="aurora-orb orb-emerald"></div>
+  <!-- Top Crimson Scroll Progress Rail -->
+  <div class="progress-rail" aria-hidden="true">
+    <div id="progress-bar" class="progress-bar"></div>
   </div>
 
-  <!-- Top Scroll Reading Progress -->
-  <div id="scroll-progress" aria-hidden="true"></div>
+  <!-- Fixed Hallway Background Stage (GPU layer, Dusk <-> Day crossfade) -->
+  <div class="bg-stage" aria-hidden="true">
+    <div id="bg-parallax" class="bg-parallax">
+      <img src="assets/hallway-dusk.jpg" alt="" class="bg-img bg-img--dusk" decoding="async">
+      <img src="assets/hallway-day.jpg" alt="" class="bg-img bg-img--day" decoding="async">
+    </div>
+    <div class="bg-scrim"></div>
+    <div class="bg-grid"></div>
+  </div>
 
-  <!-- Floating Navigation Dock -->
-  <header class="nav-dock-wrapper">
-    <nav class="nav-dock" aria-label="Main Navigation">
-      <a href="#hero" class="nav-brand" aria-label="Geetesh Home">
-        <span class="nav-status-dot" aria-hidden="true"></span>
-        <span>Geetesh</span>
-      </a>
+  <!-- Local ambient audio element (hidden if file missing / gitignored on deploy) -->
+  <audio id="ambient-audio" src="assets/audio/Portfolio%20Audio.mp3" preload="metadata" loop></audio>
 
-      <ul class="nav-links">
-        <li><a href="#trajectory" class="nav-link">Trajectory</a></li>
-        <li><a href="#work" class="nav-link">Work</a></li>
-        <li><a href="#arsenal" class="nav-link">Arsenal</a></li>
-        <li><a href="#feedback" class="nav-link">Feedback</a></li>
-      </ul>
+  <!-- Floating Chamfered Navigation Bar -->
+  <header class="nav-wrap">
+    <div class="chamfer nav-shell">
+      <div class="chamfer-inner">
+        <nav class="nav-bar" aria-label="Main navigation">
+          <a href="#hero" class="nav-brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-name">Geetesh</span>
+            <span class="brand-meta">[SEM 01 · NST]</span>
+          </a>
 
-      <!-- Soundscape Toggle Button -->
-      <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="Toggle Ambient Soundscape" title="Play Generative Ambient Soundscape">
-        <span class="sound-bars" aria-hidden="true">
-          <span class="sound-bar"></span>
-          <span class="sound-bar"></span>
-          <span class="sound-bar"></span>
-        </span>
-        <span id="sound-label">Audio: Off</span>
-      </button>
+          <div class="nav-right">
+            <ul class="nav-links">
+              <li><a href="#about" class="nav-link" data-section="about">About</a></li>
+              <li><a href="#focus" class="nav-link" data-section="focus">Focus</a></li>
+              <li><a href="#project" class="nav-link" data-section="project">Project</a></li>
+              <li><a href="#evaluation" class="nav-link" data-section="evaluation">Feedback</a></li>
+              <li><a href="https://github.com/geetesh-learner" target="_blank" rel="noopener noreferrer" class="nav-link nav-github">GitHub ↗</a></li>
+            </ul>
 
-      <!-- Theme Switcher Button -->
-      <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Toggle Theme" title="Toggle Dark/Light Mode">
-        <svg class="theme-toggle-icon" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-      </button>
+            <div class="nav-controls">
+              <button
+                id="audio-toggle"
+                class="icon-btn"
+                type="button"
+                aria-label="Play ambient audio"
+                aria-pressed="false"
+                title="Play ambient audio"
+              >
+                <svg class="audio-sigil" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon class="sigil-halo" points="12,2.5 21.5,12 12,21.5 2.5,12"></polygon>
+                  <polygon class="sigil-frame" points="12,2.5 21.5,12 12,21.5 2.5,12"></polygon>
+                  <line class="sigil-flat" x1="6.5" y1="12" x2="17.5" y2="12"></line>
+                  <circle class="sigil-core" cx="12" cy="12" r="1.45"></circle>
+                  <path class="sigil-wave" d="M5.5 12 L8 12 L9.7 8.1 L12 15.9 L14.3 7.6 L16 12 L18.5 12"></path>
+                </svg>
+              </button>
 
-      <div class="nav-cta">
-        <a href="https://github.com/geetesh-learner" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary" aria-label="GitHub Profile">
-          <span>GitHub</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+              <button
+                id="theme-toggle"
+                class="icon-btn"
+                type="button"
+                aria-label="Switch to Day mode"
+                title="Switch to Day mode"
+              ></button>
+
+              <button
+                id="menu-toggle"
+                class="icon-btn menu-toggle"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="mobile-menu"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <line x1="4" y1="8" x2="20" y2="8"></line>
+                  <line x1="4" y1="16" x2="20" y2="16"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <div id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation">
+          <a href="#about" data-section="about"><span>About</span><span>01</span></a>
+          <a href="#focus" data-section="focus"><span>Focus</span><span>02</span></a>
+          <a href="#project" data-section="project"><span>Project</span><span>03</span></a>
+          <a href="#evaluation" data-section="evaluation"><span>Feedback</span><span>04</span></a>
+          <a href="https://github.com/geetesh-learner" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span>↗</span></a>
+        </div>
       </div>
-    </nav>
+    </div>
   </header>
 
   <main>
-    <!-- ====================================================================
-         SECTION 1: HERO & COMMAND CENTER (2-COLUMN VISUAL LAYOUT)
-         ==================================================================== -->
-    <section id="hero" class="hero-section section">
+    <!-- PROLOGUE — HERO -->
+    <section id="hero" class="hero-section">
       <div class="container">
-        
-        <div class="hero-grid">
-          <!-- Left Column: Content & Directives -->
-          <div>
-            <!-- Institutional Badge -->
-            <div class="hero-meta-badge fade-in-entry">
-              <span class="hero-badge-tag">B.TECH CS &amp; AI</span>
-              <span class="hero-badge-divider"></span>
-              <span class="hero-badge-inst">Newton School of Technology • Rishihood Univ</span>
-            </div>
-
-            <!-- Main Headline -->
-            <h1 class="hero-title fade-in-entry">
-              Building Software Foundations &amp; <span class="text-gradient">Local AI Systems</span>.
-            </h1>
-
-            <!-- Positioning Narrative -->
-            <p class="hero-description fade-in-entry">
-              A first-year Computer Science student mastering practical software-engineering foundations, end-to-end application architectures, and local model workflows. Focused on understanding how software works from interfaces and APIs to dataflow, local model integration, and version control.
+        <div class="chamfer chamfer-accent hero-card reveal is-visible">
+          <div class="chamfer-inner hero-card-inner">
+            <p class="hero-eyebrow">
+              <span>Prologue // <strong>Computer Science Undergrad · NST</strong></span>
             </p>
 
-            <!-- Triggers -->
-            <div class="hero-actions fade-in-entry">
-              <a href="#work" class="btn btn-primary">
-                <span>Explore Engineering Work</span>
-                <span aria-hidden="true">↓</span>
+            <h1 class="hero-title">Still learning<br>what I can.</h1>
+
+            <p class="hero-subtext">
+              The best part of the future is that you don’t know what it holds until you get there — and it’s still something that belongs to you.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#project" class="btn-chamfer">
+                <span class="btn-chamfer-inner">View Project</span>
               </a>
-              <a href="#feedback" class="btn btn-secondary">
-                <span>Leave Terminal Feedback</span>
-                <span aria-hidden="true">⚡</span>
-              </a>
-              <a href="https://github.com/geetesh-learner" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                <span>GitHub Repositories</span>
-                <span aria-hidden="true">↗</span>
+              <a href="#evaluation" class="text-link">
+                <span>Peer Evaluation</span>
+                <span class="arrow" aria-hidden="true">→</span>
               </a>
             </div>
 
-            <!-- Terminal Status Card -->
-            <div class="hero-terminal fade-in-entry" aria-label="Terminal Status">
-              <div class="terminal-header">
-                <div class="terminal-dots">
-                  <span class="terminal-dot dot-red"></span>
-                  <span class="terminal-dot dot-yellow"></span>
-                  <span class="terminal-dot dot-green"></span>
-                </div>
-                <span class="terminal-file">developer-status.sh — zsh</span>
-              </div>
-              <div class="terminal-body">
-                <div class="terminal-line">
-                  <span class="terminal-prompt">$</span>
-                  <span>current-sprint:</span>
-                  <span class="terminal-val">local-ai-chat-engine [gemma + ollama]</span>
-                </div>
-                <div class="terminal-line">
-                  <span class="terminal-prompt">$</span>
-                  <span>academic-status:</span>
-                  <span class="terminal-val">Year 1 / Semester 1 @ NST Sonipat</span>
-                </div>
-                <div class="terminal-line">
-                  <span class="terminal-prompt">$</span>
-                  <span>milestone-target:</span>
-                  <span class="terminal-badge">GSoC 2027 Contributor Trajectory</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Column: 3D Developer Portrait Card -->
-          <div class="hero-visual-card fade-in-entry">
-            <div class="avatar-frame">
-              <img src="assets/geetesh_avatar.jpg" alt="Geetesh - Software & AI Developer" class="avatar-img" width="380" height="380">
-              <div class="avatar-floating-badge">
-                <span class="nav-status-dot"></span>
-                <span>Active in Sonipat, HR • NST CS '26</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Technology Brand Logos Strip -->
-        <div class="tech-logos-strip fade-in-entry">
-          <div class="tech-logo-item" title="Python 3">
-            <svg class="tech-logo-icon" viewBox="0 0 24 24"><path d="M11.9 2c-3.7 0-3.5 1.6-3.5 1.6l.04 1.7h3.6v.5H5.4S2 5.4 2 9.2s3 3.6 3 3.6h.9V11.2c0-1.8 1.5-1.8 1.5-1.8h5.4c1.5 0 1.5-1.4 1.5-1.4V4S14.6 2 11.9 2zm-1 1.1c.3 0 .6.3.6.6s-.3.6-.6.6-.6-.3-.6-.6.3-.6.6-.6zm1.2 18.9c3.7 0 3.5-1.6 3.5-1.6l-.04-1.7H12v-.5h6.6s3.4.4 3.4-3.4-3-3.6-3-3.6h-.9v1.6c0 1.8-1.5 1.8-1.5 1.8h-5.4c-1.5 0-1.5 1.4-1.5 1.4V20s-.2 2 2.5 2zm1-1.1c-.3 0-.6-.3-.6-.6s.3-.6.6-.6.6.3.6.6-.3.6-.6.6z"/></svg>
-            <span>Python</span>
-          </div>
-          <div class="tech-logo-item" title="JavaScript ES6+">
-            <svg class="tech-logo-icon" viewBox="0 0 24 24"><path d="M3 3h18v18H3V3zm15.6 14.5c.2-.4.4-.9.4-1.5 0-1.4-.9-2.1-2.4-2.7l-.6-.3c-.8-.3-1.1-.6-1.1-1.1 0-.5.4-.8 1.1-.8.6 0 1 .2 1.3.6.2.2.3.4.4.4l1.2-.8c-.3-.5-.7-1-1.3-1.3-.5-.3-1.1-.4-1.8-.4-1.2 0-2.1.4-2.7 1.1-.5.6-.8 1.4-.8 2.2 0 1.4.8 2.2 2.4 2.8l.6.2c.9.4 1.3.7 1.3 1.3 0 .6-.5 1-1.3 1-.8 0-1.3-.4-1.6-1.1l-1.3.8c.4.8 1 1.4 1.7 1.7.6.3 1.4.4 2.2.4 1.2 0 2.2-.4 2.8-1.1.5-.5.9-1.3.9-2.3zm-6.6.9c0 .7-.3 1.2-.8 1.5-.4.4-1 .6-1.7.6-.8 0-1.4-.2-1.8-.6-.4-.4-.7-.9-.8-1.5l1.2-.7c.1.4.3.7.5.9.3.2.6.3 1 .3.4 0 .8-.1 1-.4.2-.2.3-.5.3-1V9.8h1.4v8.6z"/></svg>
-            <span>JavaScript</span>
-          </div>
-          <div class="tech-logo-item" title="Streamlit">
-            <svg class="tech-logo-icon" viewBox="0 0 24 24"><path d="M12 2L2 19.5h20L12 2zm0 4.8l6.7 11.7H5.3L12 6.8z"/></svg>
-            <span>Streamlit</span>
-          </div>
-          <div class="tech-logo-item" title="Ollama / Local Inference">
-            <svg class="tech-logo-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
-            <span>Ollama &amp; Gemma</span>
-          </div>
-          <div class="tech-logo-item" title="Git &amp; GitHub">
-            <svg class="tech-logo-icon" viewBox="0 0 24 24"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2 0-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
-            <span>Git / GitHub</span>
-          </div>
-          <div class="tech-logo-item" title="Apple Silicon Metal Acceleration">
-            <svg class="tech-logo-icon" viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.84c.64-.78 1.08-1.87.96-2.96-.93.04-2.07.62-2.73 1.4-.58.67-1.09 1.77-.95 2.83 1.05.08 2.08-.49 2.72-1.27z"/></svg>
-            <span>Apple Silicon Metal</span>
-          </div>
-          <div class="tech-logo-item" title="Vercel Deployment">
-            <svg class="tech-logo-icon" viewBox="0 0 24 24"><path d="M24 22.525H0l12-21.05 12 21.05z"/></svg>
-            <span>Vercel Edge</span>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-
-    <!-- ====================================================================
-         SECTION 2: TRAJECTORY & PHILOSOPHY
-         ==================================================================== -->
-    <section id="trajectory" class="section">
-      <div class="container">
-        <div class="section-header fade-in-entry">
-          <span class="section-tag">01 // Engineering Trajectory</span>
-          <h2 class="section-title">The Foundation &amp; Architecture Philosophy</h2>
-          <p class="section-subtitle">
-            Bridging Class 12 mathematics (calculus, vectors, discrete logic) with modern software engineering discipline. No blind pasting, zero black-box code.
-          </p>
-        </div>
-
-        <div class="grid pillars-grid">
-          <!-- Pillar 1 -->
-          <article class="pillar-card fade-in-entry">
-            <span class="pillar-number">01 / ARCHITECTURE</span>
-            <h3 class="pillar-title">Systems &amp; Dataflow First</h3>
-            <p class="pillar-desc">
-              Understanding component communication, data contracts, and API boundaries before writing lines of code. Building software with predictable states, clean interfaces, and transparent dataflow.
+            <p class="hero-meta">
+              <span class="dot" aria-hidden="true"></span>
+              <span>Sonipat, India · Status: In Progress</span>
             </p>
-            <div class="pillar-footer">
-              <span>Focus: End-to-End Protocols</span>
-            </div>
-          </article>
-
-          <!-- Pillar 2 -->
-          <article class="pillar-card fade-in-entry">
-            <span class="pillar-number">02 / LOCAL AI</span>
-            <h3 class="pillar-title">Zero-Telemetry Local Inference</h3>
-            <p class="pillar-desc">
-              Moving beyond API wrapper scripts to understand how local open-weight models (Gemma via Ollama) execute on local hardware cores with zero data leakage, low latency, and zero cloud lock-in.
-            </p>
-            <div class="pillar-footer">
-              <span>Focus: Privacy &amp; Local Hardware Execution</span>
-            </div>
-          </article>
-
-          <!-- Pillar 3 -->
-          <article class="pillar-card fade-in-entry">
-            <span class="pillar-number">03 / OPEN SOURCE</span>
-            <h3 class="pillar-title">Collaborative Discipline &amp; GSoC</h3>
-            <p class="pillar-desc">
-              Committing cleanly, writing disciplined technical pull requests, and building verifiable proof-of-work. Methodically preparing for the Google Summer of Code (GSoC) 2027 milestone.
-            </p>
-            <div class="pillar-footer">
-              <span>Focus: Verifiable Git &amp; Peer Collaboration</span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         SECTION 3: FEATURED ENGINEERING WORK & INTERACTIVE STUDIO
-         ==================================================================== -->
-    <section id="work" class="section scroll-slow-zone">
-      <div class="container">
-        <div class="section-header fade-in-entry">
-          <span class="section-tag">02 // Featured Projects &amp; Live Studio</span>
-          <h2 class="section-title">Practical Software &amp; Interactive Sandbox</h2>
-          <p class="section-subtitle">
-            Hands-on implementations demonstrating systems architecture, local model integration, and algorithmic problem-solving.
-          </p>
-        </div>
-
-        <!-- Live Ambient Music Studio Bar -->
-        <div class="music-studio-bar fade-in-entry" aria-label="Lo-Fi Music Studio">
-          <div class="music-left">
-            <canvas id="music-visualizer-canvas" class="music-visualizer-canvas" width="90" height="28"></canvas>
-            <div class="music-track-info">
-              <span id="music-track-name" class="music-track-title">Audio: Paused</span>
-              <span class="music-track-sub">Procedural Generative Lo-Fi Studio</span>
-            </div>
-          </div>
-
-          <div class="music-controls">
-            <button id="music-play-btn" class="btn btn-sm btn-primary" type="button">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
-              </svg>
-              <span>Play Beat</span>
-            </button>
-
-            <select id="music-track-select" class="music-select" aria-label="Select Ambient Beat">
-              <option value="lofi">01. Lo-Fi Cyber Beat (78 BPM)</option>
-              <option value="drone">02. Deep Obsidian Drone (Ambient Pad)</option>
-              <option value="synthwave">03. Silicon Waves (110 BPM Arp)</option>
-            </select>
-
-            <label for="music-volume-slider" style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">VOL</label>
-            <input type="range" id="music-volume-slider" class="music-slider" min="0" max="0.35" step="0.02" value="0.18">
-          </div>
-        </div>
-
-        <!-- Flagship Project: Local AI Chat Engine -->
-        <div class="featured-project-card fade-in-entry">
-          <div class="project-meta-row">
-            <span class="project-category">Local AI Systems / Desktop Prototype</span>
-            <span class="project-status">
-              <span class="nav-status-dot"></span>
-              <span>Local Deployment Active</span>
-            </span>
-          </div>
-
-          <h3 class="project-title">Local AI Chat Engine (Streamlit + Ollama + Gemma)</h3>
-          
-          <p class="project-summary">
-            A privacy-centric conversational AI interface engineered to run entirely on local silicon. Connects an interactive Streamlit UI to a local Ollama daemon hosting Gemma model weights via local inter-process communication (IPC), guaranteeing zero telemetry leakage and offline operation.
-          </p>
-
-          <!-- 3D Architecture Graphic Render -->
-          <div class="architecture-render-container">
-            <img src="assets/local_ai_architecture.jpg" alt="Local AI Hardware & Model Inference 3D Architecture" class="architecture-render-img" width="1280" height="720">
-            <span class="render-overlay-badge">System Hardware &amp; Inference Pipeline</span>
-          </div>
-
-          <div class="project-details-grid">
-            <div class="detail-block">
-              <h4>Architectural Problem</h4>
-              <p>Commercial AI APIs enforce cloud telemetry, add recurring token subscription costs, and introduce unpredictable network round-trip latencies for local developer workflows.</p>
-            </div>
-            <div class="detail-block">
-              <h4>Engineering Solution</h4>
-              <p>Implemented a zero-leakage local inference pipeline. The frontend communicates with the daemon over local loopback (`127.0.0.1:11434`), streaming chunked tokens with full system-prompt control.</p>
-            </div>
-          </div>
-
-          <div class="tech-tags">
-            <span class="tech-tag">Python 3</span>
-            <span class="tech-tag">Streamlit</span>
-            <span class="tech-tag">Ollama Engine</span>
-            <span class="tech-tag">Gemma Model</span>
-            <span class="tech-tag">Local IPC Gateway</span>
-            <span class="tech-tag">Metal Hardware Acceleration</span>
-          </div>
-
-          <div class="project-actions">
-            <button id="toggle-architecture-btn" class="btn btn-primary" type="button">
-              <span>Inspect Architecture Flow ▾</span>
-            </button>
-            <a href="https://github.com/geetesh-learner" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-              <span>View Source on GitHub</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-
-          <!-- Clickable Interactive Architecture Flow Drawer -->
-          <div id="architecture-drawer" class="architecture-drawer" aria-expanded="false">
-            <p style="font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-3);">
-              Click any node below to inspect dataflow and system decisions:
-            </p>
-
-            <div class="flow-step-container">
-              <div class="flow-node active" data-node="node-ui" tabindex="0">
-                <div class="flow-node-title">Streamlit UI</div>
-                <div class="flow-node-sub">User Input &amp; State</div>
-              </div>
-              <div class="flow-arrow">➔</div>
-              
-              <div class="flow-node" data-node="node-ipc" tabindex="0">
-                <div class="flow-node-title">Localhost IPC</div>
-                <div class="flow-node-sub">Port 11434 Loopback</div>
-              </div>
-              <div class="flow-arrow">➔</div>
-
-              <div class="flow-node" data-node="node-daemon" tabindex="0">
-                <div class="flow-node-title">Ollama Daemon</div>
-                <div class="flow-node-sub">Context &amp; VRAM</div>
-              </div>
-              <div class="flow-arrow">➔</div>
-
-              <div class="flow-node" data-node="node-weights" tabindex="0">
-                <div class="flow-node-title">Gemma Model</div>
-                <div class="flow-node-sub">Local Metal Inference</div>
-              </div>
-              <div class="flow-arrow">➔</div>
-
-              <div class="flow-node" data-node="node-stream" tabindex="0">
-                <div class="flow-node-title">Token Stream</div>
-                <div class="flow-node-sub">Chunked SSE Output</div>
-              </div>
-            </div>
-
-            <!-- Dynamic Inspector Panel -->
-            <div class="flow-inspector-panel">
-              <div id="flow-inspector-title" class="flow-inspector-title">01 / Streamlit Client Interface</div>
-              <div id="flow-inspector-desc" class="flow-inspector-desc">
-                Manages user session state, prompt history, and renders Markdown tokens in real time. Avoids heavy external JavaScript bundles by leveraging Streamlit’s reactive Python-driven execution model.
-              </div>
-            </div>
-          </div>
-
-          <!-- Interactive Visual Studio Code Window Component -->
-          <div class="vscode-window fade-in-entry" aria-label="Visual Studio Code Sandbox">
-            <div class="vscode-titlebar">
-              <div class="vscode-controls">
-                <span class="vscode-dot dot-close"></span>
-                <span class="vscode-dot dot-min"></span>
-                <span class="vscode-dot dot-max"></span>
-              </div>
-              <span class="vscode-path">geetesh@nst-macbook: ~/developer/local-ai-chat</span>
-              <span style="font-size: 11px; color: var(--accent-cyan);">VS Code IDE Sandbox</span>
-            </div>
-
-            <div class="vscode-body">
-              <!-- Activity Bar -->
-              <div class="vscode-activitybar">
-                <svg class="activity-icon active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                </svg>
-                <svg class="activity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <svg class="activity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <line x1="6" y1="3" x2="6" y2="15"></line>
-                  <circle cx="18" cy="6" r="3"></circle>
-                  <circle cx="6" cy="18" r="3"></circle>
-                  <path d="M18 9a9 9 0 0 1-9 9"></path>
-                </svg>
-              </div>
-
-              <!-- Editor Pane -->
-              <div class="vscode-editor-pane">
-                <!-- File Tabs -->
-                <div class="vscode-tabs" role="tablist">
-                  <button type="button" class="ide-tab active" data-file="local_chat.py" role="tab">local_chat.py</button>
-                  <button type="button" class="ide-tab" data-file="ollama_engine.py" role="tab">ollama_engine.py</button>
-                  <button type="button" class="ide-tab" data-file="config.json" role="tab">config.json</button>
-                </div>
-
-                <!-- Code Content -->
-                <pre class="vscode-code-area"><code id="ide-code-content">import streamlit as st
-import requests
-import json
-
-st.set_page_config(page_title="Gemma Local AI", layout="centered")
-st.title("⚡ Local AI Chat — Zero Telemetry")
-
-OLLAMA_ENDPOINT = "http://127.0.0.1:11434/api/generate"
-
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-
-# Display conversation history
-for msg in st.session_state.messages:
-    with st.chat_message(msg["role"]):
-        st.markdown(msg["content"])
-
-# Handle user input via local loopback
-if prompt := st.chat_input("Ask local Gemma..."):
-    st.session_state.messages.append({"role": "user", "content": prompt})
-    with st.chat_message("user"):
-        st.markdown(prompt)
-
-    payload = {
-        "model": "gemma:2b",
-        "prompt": prompt,
-        "stream": True,
-        "options": {"temperature": 0.4}
-    }
-    
-    with st.chat_message("assistant"):
-        response_placeholder = st.empty()
-        full_response = ""
-        
-        # Stream chunked tokens from local daemon
-        with requests.post(OLLAMA_ENDPOINT, json=payload, stream=True) as r:
-            for line in r.iter_lines():
-                if line:
-                    token = json.loads(line).get("response", "")
-                    full_response += token
-                    response_placeholder.markdown(full_response + "▌")
-        response_placeholder.markdown(full_response)</code></pre>
-
-                <!-- Interactive Terminal Pane -->
-                <div class="vscode-terminal-pane">
-                  <div class="term-header-row">
-                    <span class="term-title">Integrated Terminal: zsh (Interactive CLI)</span>
-                    <div class="term-command-chips">
-                      <button type="button" class="cmd-chip" data-cmd="run">▶ python local_chat.py</button>
-                      <button type="button" class="cmd-chip" data-cmd="list">▶ ollama list</button>
-                      <button type="button" class="cmd-chip" data-cmd="git">▶ git log</button>
-                      <button type="button" class="cmd-chip" data-cmd="clear">clear</button>
-                    </div>
-                  </div>
-                  <div id="ide-terminal-output" class="ide-terminal-output">
-                    <span class="term-cursor">$ Click a command chip above to simulate execution...</span>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Secondary Projects Grid -->
-        <div class="grid secondary-projects-grid">
-          <!-- Project 2 -->
-          <article class="sub-project-card fade-in-entry">
-            <span class="project-category">Foundations &amp; Logic</span>
-            <h3 class="sub-project-title">Algorithmic Problem-Solving Suite</h3>
-            <p class="sub-project-desc">
-              Translating Class 12 mathematics (calculus rates of change, vectors, and discrete probability) into Python computational logic and Big-O optimized algorithmic solutions.
-            </p>
-            <div class="tech-tags">
-              <span class="tech-tag">Python</span>
-              <span class="tech-tag">Algorithms</span>
-              <span class="tech-tag">Time Complexity</span>
-              <span class="tech-tag">Calculus Logic</span>
-            </div>
-            <a href="https://github.com/geetesh-learner" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary" style="margin-top: auto; width: fit-content;">
-              <span>Inspect Repository ↗</span>
-            </a>
-          </article>
-
-          <!-- Project 3 -->
-          <article class="sub-project-card fade-in-entry">
-            <span class="project-category">Web Systems &amp; Performance</span>
-            <h3 class="sub-project-title">Zero-Dependency Portfolio Architecture</h3>
-            <p class="sub-project-desc">
-              This portfolio codebase: built with pure semantic HTML5, modular CSS3 custom tokens, and Vanilla ES6+ modules. Achieves 100/100 Lighthouse performance with zero-bundle overhead.
-            </p>
-            <div class="tech-tags">
-              <span class="tech-tag">HTML5 Semantic</span>
-              <span class="tech-tag">CSS Custom Properties</span>
-              <span class="tech-tag">View Transitions API</span>
-              <span class="tech-tag">Zero-Build</span>
-            </div>
-            <a href="https://github.com/geetesh-learner" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary" style="margin-top: auto; width: fit-content;">
-              <span>Inspect Codebase ↗</span>
-            </a>
-          </article>
-        </div>
-
-      </div>
-    </section>
-
-
-    <!-- ====================================================================
-         SECTION 4: TECHNICAL ARSENAL
-         ==================================================================== -->
-    <section id="arsenal" class="section">
-      <div class="container">
-        <div class="section-header fade-in-entry">
-          <span class="section-tag">03 // Technical Arsenal</span>
-          <h2 class="section-title">Categorized Competencies &amp; Tooling</h2>
-          <p class="section-subtitle">
-            An honest, verified overview of tools, languages, and theoretical foundations currently in active practice.
-          </p>
-        </div>
-
-        <div class="grid arsenal-grid">
-          <!-- Arsenal Card 1: Languages -->
-          <div class="arsenal-card fade-in-entry">
-            <div class="arsenal-header">
-              <div class="arsenal-icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="16 18 22 12 16 6"></polyline>
-                  <polyline points="8 6 2 12 8 18"></polyline>
-                </svg>
-              </div>
-              <h3 class="arsenal-title">Programming Languages</h3>
-            </div>
-            <ul class="skill-list">
-              <li class="skill-item">
-                <span class="skill-name">Python</span>
-                <span class="skill-level">Core Language • Foundations</span>
-              </li>
-              <li class="skill-item">
-                <span class="skill-name">JavaScript (ES6+)</span>
-                <span class="skill-level">DOM &amp; Reactive UI</span>
-              </li>
-              <li class="skill-item">
-                <span class="skill-name">HTML5 &amp; Semantic Web</span>
-                <span class="skill-level">SEO &amp; Accessibility (a11y)</span>
-              </li>
-              <li class="skill-item">
-                <span class="skill-name">Modern CSS3</span>
-                <span class="skill-level">Grid, Flexbox, Tokens</span>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Arsenal Card 2: AI & Systems -->
-          <div class="arsenal-card fade-in-entry">
-            <div class="arsenal-header">
-              <div class="arsenal-icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                  <line x1="8" y1="21" x2="16" y2="21"></line>
-                  <line x1="12" y1="17" x2="12" y2="21"></line>
-                </svg>
-              </div>
-              <h3 class="arsenal-title">AI &amp; Systems Exploration</h3>
-            </div>
-            <ul class="skill-list">
-              <li class="skill-item">
-                <span class="skill-name">Streamlit</span>
-                <span class="skill-level">Rapid Interactive Prototypes</span>
-              </li>
-              <li class="skill-item">
-                <span class="skill-name">Ollama Server Daemon</span>
-                <span class="skill-level">Local Model Management</span>
-              </li>
-              <li class="skill-item">
-                <span class="skill-name">Gemma Model Weights</span>
-                <span class="skill-level">Offline Inference</span>
-              </li>
-              <li class="skill-item">
-                <span class="skill-name">Local REST &amp; IPC</span>
-                <span class="skill-level">Zero-Telemetry Dataflow</span>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Arsenal Card 3: Engineering Tooling -->
-          <div class="arsenal-card fade-in-entry">
-            <div class="arsenal-header">
-              <div class="arsenal-icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
-                </svg>
-              </div>
-              <h3 class="arsenal-title">Developer Tooling</h3>
-            </div>
-            <ul class="skill-list">
-              <li class="skill-item">
-                <span class="skill-name">Git &amp; GitHub CLI</span>
-                <span class="skill-level">Branch, Push, PRs, Commits</span>
-              </li>
-              <li class="skill-item">
-                <span class="skill-name">macOS Unix Terminal</span>
-                <span class="skill-level">Shell Automation (zsh)</span>
-              </li>
-              <li class="skill-item">
-                <span class="skill-name">Antigravity / VS Code</span>
-                <span class="skill-level">Pair Programming &amp; Debugging</span>
-              </li>
-              <li class="skill-item">
-                <span class="skill-name">Vercel Deployment</span>
-                <span class="skill-level">Static Edge Delivery</span>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Arsenal Card 4: Academic Rigor -->
-          <div class="arsenal-card fade-in-entry">
-            <div class="arsenal-header">
-              <div class="arsenal-icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                </svg>
-              </div>
-              <h3 class="arsenal-title">Academic Foundations</h3>
-            </div>
-            <ul class="skill-list">
-              <li class="skill-item">
-                <span class="skill-name">Calculus &amp; Optimization</span>
-                <span class="skill-level">Derivatives, Gradients, Rates</span>
-              </li>
-              <li class="skill-item">
-                <span class="skill-name">Vectors &amp; Linear Matrices</span>
-                <span class="skill-level">Transformations &amp; Dot Products</span>
-              </li>
-              <li class="skill-item">
-                <span class="skill-name">Algorithmic Complexity</span>
-                <span class="skill-level">Big-O Time &amp; Space Bounds</span>
-              </li>
-              <li class="skill-item">
-                <span class="skill-name">Discrete Probability</span>
-                <span class="skill-level">Mathematical Base for ML</span>
-              </li>
-            </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ====================================================================
-         SECTION 5: INTERACTIVE FEEDBACK TERMINAL (AUDIO SPECIFICATION)
-         ==================================================================== -->
-    <section id="feedback" class="feedback-section section">
+    <!-- ACT I — ABOUT -->
+    <section id="about" class="section">
       <div class="container">
-        
-        <div class="feedback-card-container fade-in-entry">
-          
-          <!-- Feedback Form State -->
-          <div id="feedback-form-card">
-            <div class="feedback-header">
-              <div class="feedback-title-row">
-                <h2 class="feedback-title">Interactive Feedback Terminal</h2>
-                <span class="feedback-badge">● Active Session</span>
-              </div>
-              <p class="feedback-sub">
-                Record your structured technical impression. Feedback is saved locally with an instant digital receipt.
+        <div class="act-header reveal">
+          <span class="act-eyebrow">Act I — About</span>
+          <span class="act-index">[01 / 04]</span>
+        </div>
+
+        <div class="chamfer chamfer-accent reveal">
+          <div class="chamfer-inner about-grid">
+            <div class="about-left">
+              <h2 class="about-heading">Understanding software end to end.</h2>
+              <ul class="dossier-meta-list">
+                <li>
+                  <span class="meta-key">Location</span>
+                  <span class="meta-val">Sonipat, Haryana, India</span>
+                </li>
+                <li>
+                  <span class="meta-key">Stage</span>
+                  <span class="meta-val">Semester 1 / Year 1</span>
+                </li>
+                <li>
+                  <span class="meta-key">Updated</span>
+                  <span class="meta-val">02-11-2026</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="about-right">
+              <p>
+                I’m a first-year B.Tech student in Computer Science at Newton School of Technology, in partnership with Rishihood University.
+              </p>
+              <p>
+                My current learning focuses on Python, programming fundamentals, Git and GitHub, and the foundations of web development. Alongside coursework, I’ve explored building a local AI chat prototype using Streamlit, Ollama, and a Gemma model.
+              </p>
+              <p>
+                I enjoy understanding the reasoning behind implementation decisions—how components communicate, how data moves through an application, and how to keep a project understandable and maintainable through academic work, hackathon projects, and independent exploration.
               </p>
             </div>
-
-            <form id="portfolio-feedback-form" onsubmit="return false;">
-              
-              <!-- 1. Contributor Name -->
-              <div class="form-group">
-                <label for="visitor-name" class="form-label">
-                  Your Name or Handle <span class="req">*</span>
-                </label>
-                <input 
-                  type="text" 
-                  id="visitor-name" 
-                  class="text-input" 
-                  placeholder="e.g. Sarah Jenkins (Senior Engineer / Recruiter)" 
-                  required 
-                  autocomplete="name"
-                >
-              </div>
-
-              <!-- 2. Visitor Role Selector Pills -->
-              <div class="form-group">
-                <label class="form-label">I Am Visiting As:</label>
-                <div class="role-pills" role="radiogroup" aria-label="Visitor Role">
-                  <button type="button" class="role-pill selected" data-role="Recruiter">Recruiter / Talent</button>
-                  <button type="button" class="role-pill" data-role="Software Engineer / Mentor">Software Engineer / Mentor</button>
-                  <button type="button" class="role-pill" data-role="Fellow Student / Peer">Fellow Student / Peer</button>
-                  <button type="button" class="role-pill" data-role="Tech Explorer">Tech Explorer</button>
-                </div>
-              </div>
-
-              <!-- 3. Quantitative Stepped Gauge (1 to 10) -->
-              <div class="form-group">
-                <label class="form-label">Technical &amp; Execution Rating (1–10):</label>
-                <div class="rating-gauge-container">
-                  <div class="rating-display-row">
-                    <span id="rating-score-display" class="rating-score-badge">9/10</span>
-                    <span id="rating-caption-display" class="rating-caption">Standout craft, architecture &amp; technical clarity</span>
-                  </div>
-
-                  <div class="rating-stepper" role="group" aria-label="1 to 10 score stepper">
-                    <button type="button" class="step-btn" data-score="1">1</button>
-                    <button type="button" class="step-btn" data-score="2">2</button>
-                    <button type="button" class="step-btn" data-score="3">3</button>
-                    <button type="button" class="step-btn" data-score="4">4</button>
-                    <button type="button" class="step-btn" data-score="5">5</button>
-                    <button type="button" class="step-btn" data-score="6">6</button>
-                    <button type="button" class="step-btn" data-score="7">7</button>
-                    <button type="button" class="step-btn" data-score="8">8</button>
-                    <button type="button" class="step-btn selected" data-score="9">9</button>
-                    <button type="button" class="step-btn" data-score="10">10</button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 4. Multi-Select Structured Impression Tags -->
-              <div class="form-group">
-                <label class="form-label">What Stood Out Most? (Select All That Apply):</label>
-                <div class="tags-cloud">
-                  <button type="button" class="impression-tag selected" data-tag="Fluid UI / Transitions">Fluid UI / Transitions</button>
-                  <button type="button" class="impression-tag selected" data-tag="Clear Technical Narrative">Clear Technical Narrative</button>
-                  <button type="button" class="impression-tag" data-tag="Solid Foundations">Solid Foundations</button>
-                  <button type="button" class="impression-tag" data-tag="Great Typography &amp; Contrast">Great Typography &amp; Contrast</button>
-                  <button type="button" class="impression-tag" data-tag="Promising GSoC Trajectory">Promising GSoC Trajectory</button>
-                  <button type="button" class="impression-tag" data-tag="Add More Live Demos">Add More Live Demos</button>
-                </div>
-              </div>
-
-              <!-- 5. Optional Note Field -->
-              <div class="form-group">
-                <label for="visitor-note" class="form-label">Quick Note / Advice (Optional):</label>
-                <input 
-                  type="text" 
-                  id="visitor-note" 
-                  class="text-input" 
-                  placeholder="e.g. Keep pushing on local model streaming and verifiable git PRs!"
-                >
-              </div>
-
-              <!-- Submission Bar -->
-              <div class="form-actions">
-                <span id="feedback-status-msg" class="feedback-status-msg"></span>
-                <button id="feedback-submit-btn" class="btn btn-primary" type="button" style="margin-left: auto;">
-                  <span>Record Impression &amp; Generate Receipt</span>
-                  <span aria-hidden="true">➔</span>
-                </button>
-              </div>
-
-            </form>
           </div>
+        </div>
+      </div>
+    </section>
 
-          <!-- Digital Receipt Card (Morphs In Upon Submission) -->
-          <div id="feedback-receipt-card" class="receipt-container" aria-live="polite">
-            <div class="receipt-badge-header">
-              <div class="receipt-icon-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
-              <div>
-                <h3 class="receipt-title">Impression Successfully Recorded</h3>
-                <span style="font-size: var(--text-xs); color: var(--text-muted); font-family: var(--font-mono);">
-                  Stored in local verification storage
-                </span>
-              </div>
-            </div>
-
-            <div id="receipt-details" class="receipt-details-list">
-              <!-- Dynamically populated by feedback-engine.js -->
-            </div>
-
-            <div class="receipt-actions">
-              <button id="copy-summary-btn" class="btn btn-secondary btn-sm" type="button">
-                <span>Copy Feedback Summary</span>
-              </button>
-              <button id="new-feedback-btn" class="btn btn-secondary btn-sm" type="button">
-                <span>Submit Another / Edit</span>
-              </button>
-            </div>
-          </div>
-
+    <!-- ACT II — FOCUS -->
+    <section id="focus" class="section">
+      <div class="container">
+        <div class="act-header reveal">
+          <span class="act-eyebrow">Act II — Focus</span>
+          <span class="act-index">[02 / 04]</span>
         </div>
 
+        <h2 class="act-title reveal">Areas of active study.</h2>
+        <p class="act-subtitle reveal">
+          No inflated skill bars — only what I am genuinely learning and exploring.
+        </p>
+
+        <div class="chamfer reveal">
+          <div class="chamfer-inner">
+            <ul class="focus-list">
+              <li class="focus-row">
+                <span class="focus-num">01</span>
+                <span class="focus-name">Software engineering</span>
+                <span class="focus-desc">Programming fundamentals, application architecture, debugging, and building complete projects.</span>
+                <span class="status-chip status-chip--active">Building</span>
+              </li>
+              <li class="focus-row">
+                <span class="focus-num">02</span>
+                <span class="focus-name">Python</span>
+                <span class="focus-desc">Foundational programming and problem-solving.</span>
+                <span class="status-chip">Foundations</span>
+              </li>
+              <li class="focus-row">
+                <span class="focus-num">03</span>
+                <span class="focus-name">Web development</span>
+                <span class="focus-desc">HTML, CSS, JavaScript, and the frontend / backend relationship.</span>
+                <span class="status-chip">Learning</span>
+              </li>
+              <li class="focus-row">
+                <span class="focus-num">04</span>
+                <span class="focus-name">Artificial intelligence</span>
+                <span class="focus-desc">AI-assisted applications, local inference, and practical integration — exploration, not ML expertise.</span>
+                <span class="status-chip status-chip--active">Exploring</span>
+              </li>
+              <li class="focus-row">
+                <span class="focus-num">05</span>
+                <span class="focus-name">Open source</span>
+                <span class="focus-desc">Learning collaborative development workflows and preparing to make meaningful contributions.</span>
+                <span class="status-chip">Preparing</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT III — PROJECT -->
+    <section id="project" class="section">
+      <div class="container">
+        <div class="act-header reveal">
+          <span class="act-eyebrow">Act III — Project</span>
+          <span class="act-index">[03 / 04]</span>
+        </div>
+
+        <div class="chamfer chamfer-accent reveal">
+          <div class="chamfer-inner project-inner">
+            <span class="project-badge">Exploration / Prototype</span>
+            <h2 class="project-title">Local AI Chat Prototype</h2>
+            <p class="project-summary">
+              Prototype exploring how a local model integrates with a simple web interface to run AI-assisted workflows locally, focusing on how components communicate and how data moves through an application.
+            </p>
+
+            <p class="flow-label">Component Flow — click a node to inspect its role</p>
+            <div class="flow-row" role="tablist" aria-label="Prototype component flow">
+              <button type="button" class="flow-node is-active" role="tab" aria-selected="true" data-node="streamlit">
+                Streamlit UI
+              </button>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <button type="button" class="flow-node" role="tab" aria-selected="false" data-node="ollama">
+                Ollama
+              </button>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <button type="button" class="flow-node" role="tab" aria-selected="false" data-node="gemma">
+                Gemma Model
+              </button>
+            </div>
+
+            <div id="flow-detail" class="flow-detail" aria-live="polite">
+              <strong id="flow-detail-title">Streamlit UI</strong>
+              <span id="flow-detail-text">Web interface layer for entering prompts and displaying responses while keeping the prototype simple and inspectable.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT IV — EVALUATION (Structured Feedback, No Free-Text Box) -->
+    <section id="evaluation" class="section">
+      <div class="container">
+        <div class="act-header reveal">
+          <span class="act-eyebrow">Act IV — Evaluation</span>
+          <span class="act-index">[04 / 04]</span>
+        </div>
+
+        <div class="chamfer reveal">
+          <div class="chamfer-inner eval-inner">
+            <div class="eval-top">
+              <h2 class="eval-title">Peer Evaluation</h2>
+              <span class="act-index">Structured · 15 sec</span>
+            </div>
+
+            <form id="eval-form" class="eval-form" novalidate>
+              <div class="eval-row-identity">
+                <div class="eval-field">
+                  <label for="eval-name" class="eval-label">Your Name <span class="req">*</span></label>
+                  <input
+                    id="eval-name"
+                    class="eval-input"
+                    type="text"
+                    placeholder="Enter your name"
+                    autocomplete="name"
+                    required
+                  >
+                </div>
+
+                <div class="eval-field">
+                  <span class="eval-label">Who You Are</span>
+                  <div class="option-group" role="radiogroup" aria-label="Visitor role">
+                    <button type="button" class="option-btn" role="radio" data-role="Recruiter" aria-checked="false">Recruiter</button>
+                    <button type="button" class="option-btn" role="radio" data-role="Engineer / Mentor" aria-checked="false">Engineer / Mentor</button>
+                    <button type="button" class="option-btn" role="radio" data-role="Student / Peer" aria-checked="false">Student / Peer</button>
+                    <button type="button" class="option-btn" role="radio" data-role="Visitor" aria-checked="false">Visitor</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="eval-field">
+                <span class="eval-label">Rating (1–10) <span class="req">*</span></span>
+                <div class="rating-grid" role="radiogroup" aria-label="Rating out of 10">
+                  <button type="button" class="rating-box" role="radio" data-score="1" aria-checked="false">1</button>
+                  <button type="button" class="rating-box" role="radio" data-score="2" aria-checked="false">2</button>
+                  <button type="button" class="rating-box" role="radio" data-score="3" aria-checked="false">3</button>
+                  <button type="button" class="rating-box" role="radio" data-score="4" aria-checked="false">4</button>
+                  <button type="button" class="rating-box" role="radio" data-score="5" aria-checked="false">5</button>
+                  <button type="button" class="rating-box" role="radio" data-score="6" aria-checked="false">6</button>
+                  <button type="button" class="rating-box" role="radio" data-score="7" aria-checked="false">7</button>
+                  <button type="button" class="rating-box" role="radio" data-score="8" aria-checked="false">8</button>
+                  <button type="button" class="rating-box" role="radio" data-score="9" aria-checked="false">9</button>
+                  <button type="button" class="rating-box" role="radio" data-score="10" aria-checked="false">10</button>
+                </div>
+                <span id="rating-hint" class="rating-hint">Select a score from 1 to 10.</span>
+              </div>
+
+              <div class="eval-field">
+                <span class="eval-label">What Stood Out? (Select any)</span>
+                <div class="option-group" role="group" aria-label="What stood out">
+                  <button type="button" class="option-btn" data-tag="Clear &amp; Honest" aria-pressed="false">Clear &amp; Honest</button>
+                  <button type="button" class="option-btn" data-tag="Clean Design" aria-pressed="false">Clean Design</button>
+                  <button type="button" class="option-btn" data-tag="Smooth Scroll" aria-pressed="false">Smooth Scroll</button>
+                  <button type="button" class="option-btn" data-tag="Easy to Navigate" aria-pressed="false">Easy to Navigate</button>
+                  <button type="button" class="option-btn" data-tag="Needs More Projects" aria-pressed="false">Needs More Projects</button>
+                  <button type="button" class="option-btn" data-tag="Needs Live Demos" aria-pressed="false">Needs Live Demos</button>
+                </div>
+              </div>
+
+              <div class="eval-field">
+                <span class="eval-label">What Should I Build Next? (Optional)</span>
+                <div class="option-group" role="radiogroup" aria-label="Next priority">
+                  <button type="button" class="option-btn" role="radio" data-next="More real projects" aria-checked="false">More real projects</button>
+                  <button type="button" class="option-btn" role="radio" data-next="Live demos" aria-checked="false">Live demos</button>
+                  <button type="button" class="option-btn" role="radio" data-next="Open-source work" aria-checked="false">Open-source work</button>
+                  <button type="button" class="option-btn" role="radio" data-next="Technical notes" aria-checked="false">Technical notes</button>
+                </div>
+              </div>
+
+              <div class="eval-error" id="eval-error" role="alert"></div>
+
+              <div class="eval-actions">
+                <button type="submit" class="btn-chamfer">
+                  <span class="btn-chamfer-inner">Submit Evaluation →</span>
+                </button>
+                <span class="eval-note">Saved locally in your browser (not sent to a server).</span>
+              </div>
+            </form>
+
+            <!-- Confirmation Receipt -->
+            <div id="eval-receipt" class="receipt" aria-live="polite">
+              <div class="receipt-head">
+                <span class="stamp">Recorded</span>
+                <span class="eval-note">Evaluation saved to this browser’s local storage</span>
+              </div>
+
+              <ul id="receipt-rows" class="receipt-rows"></ul>
+
+              <div class="receipt-actions">
+                <button id="copy-eval-btn" type="button" class="btn-chamfer">
+                  <span class="btn-chamfer-inner">Copy Summary</span>
+                </button>
+                <button id="reset-eval-btn" type="button" class="btn-chamfer btn-chamfer--ghost">
+                  <span class="btn-chamfer-inner">Edit / Submit Another</span>
+                </button>
+                <span id="copy-feedback" class="copy-feedback" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- ====================================================================
-       FOOTER & DIRECT CONNECT
-       ==================================================================== -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        
-        <div>
-          <h3 class="footer-bio-title">Geetesh</h3>
-          <p class="footer-bio-text">
-            First-Year Undergraduate in Computer Science &amp; Artificial Intelligence at Newton School of Technology (NST), in partnership with Rishihood University, Sonipat, Haryana, India.
-          </p>
-          <button id="copy-email-btn" class="copy-email-btn" type="button" data-email="geetesh.learner@nst.edu" aria-label="Copy Email Address">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-            </svg>
-            <span class="email-text">geetesh.learner@nst.edu</span>
-            <span style="color: var(--accent-cyan); margin-left: 4px;">(Click to Copy)</span>
-          </button>
-        </div>
-
-        <div>
-          <h4 class="footer-links-title">Public Footprint</h4>
-          <div class="footer-social-links">
-            <a href="https://github.com/geetesh-learner" target="_blank" rel="noopener noreferrer" class="footer-link-item">
-              <span>GitHub Profile</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <a href="#" class="footer-link-item" onclick="alert('LinkedIn profile will link here upon deployment.'); return false;">
-              <span>LinkedIn</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <a href="#" class="footer-link-item" onclick="alert('Resume PDF will download here.'); return false;">
-              <span>Formal Résumé (PDF)</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="footer-name">GEETESH</span>
+        <span>· Sonipat, Haryana, India</span>
       </div>
-
-      <div class="footer-bottom">
-        <div>
-          <span>Crafted with Pure Vanilla Web Standards • Newton School of Technology</span>
-        </div>
-        <div>
-          <span>Context Validated: 02-11-2026</span>
-        </div>
+      <div class="footer-right">
+        <a href="https://github.com/geetesh-learner" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub ↗</a>
+        <span>Last updated: 02-11-2026</span>
       </div>
     </div>
   </footer>
 
-  <!-- Main JavaScript Module -->
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
