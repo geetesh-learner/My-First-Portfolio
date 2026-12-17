@@ -1,8 +1,9 @@
 /* ==========================================================================
    AMBIENT AUDIO CONTROLLER
    Attempts autoplay ON by default with smooth fade in/out. When browsers block
-   unmuted autoplay (Autoplay Policy), unlocks smoothly on the visitor's first
-   click/tap/keypress. Cleanly hides if the audio file is absent on deploy.
+   unmuted autoplay (Autoplay Policy), retries on valid user activations
+   (click, touchend, keydown) until unlocked or explicitly paused. Hides the
+   toggle cleanly if the audio file is absent (e.g., gitignored on deploy).
    ========================================================================== */
 
 const TARGET_VOLUME = 0.28;
@@ -58,8 +59,22 @@ export function initAudio() {
   function unbindUnlock() {
     if (!unlockBound) return;
     unlockBound = false;
-    document.removeEventListener('pointerdown', onFirstGesture, true);
+    document.removeEventListener('click', onFirstGesture, true);
+    document.removeEventListener('touchend', onFirstGesture, true);
     document.removeEventListener('keydown', onFirstGesture, true);
+  }
+
+  function markUnavailable() {
+    audioUnavailable = true;
+    wantPlaying = false;
+    unbindUnlock();
+    cancelFade();
+    setUI(false);
+    toggleBtn.hidden = true;
+  }
+
+  function hasMediaFailure() {
+    return Boolean(audio.error) || audio.networkState === HTMLMediaElement.NETWORK_NO_SOURCE;
   }
 
   function onFirstGesture(e) {
@@ -68,21 +83,32 @@ export function initAudio() {
       unbindUnlock();
       return;
     }
-    unbindUnlock();
-    if (!wantPlaying || audioUnavailable) return;
-    attemptPlay(false);
+    if (!wantPlaying || audioUnavailable) {
+      unbindUnlock();
+      return;
+    }
+    attemptPlay(true);
   }
 
   function bindUnlock() {
     if (unlockBound || audioUnavailable) return;
     unlockBound = true;
-    document.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
-    document.addEventListener('keydown', onFirstGesture, { capture: true, passive: true });
+    document.addEventListener('click', onFirstGesture, true);
+    document.addEventListener('touchend', onFirstGesture, true);
+    document.addEventListener('keydown', onFirstGesture, true);
   }
 
-  function attemptPlay(allowRetryOnGesture) {
+  function attemptPlay(keepUnlockOnBlock) {
     if (audioUnavailable) return;
-    audio.play().then(() => {
+    if (hasMediaFailure()) {
+      markUnavailable();
+      return;
+    }
+
+    const playPromise = audio.play();
+    if (!playPromise || typeof playPromise.then !== 'function') return;
+
+    playPromise.then(() => {
       if (!wantPlaying) {
         audio.pause();
         return;
@@ -90,9 +116,15 @@ export function initAudio() {
       unbindUnlock();
       setUI(true);
       fadeTo(TARGET_VOLUME, FADE_IN_MS);
-    }).catch(() => {
+    }).catch((err) => {
       setUI(false);
-      if (allowRetryOnGesture && wantPlaying && !audioUnavailable) {
+
+      if (hasMediaFailure() || (err && err.name === 'NotSupportedError')) {
+        markUnavailable();
+        return;
+      }
+
+      if (keepUnlockOnBlock && wantPlaying && !audioUnavailable) {
         bindUnlock();
       } else {
         wantPlaying = false;
@@ -100,15 +132,14 @@ export function initAudio() {
     });
   }
 
-  // Hide gracefully if file is missing (e.g., gitignored on public deploy)
-  audio.addEventListener('error', () => {
-    audioUnavailable = true;
-    wantPlaying = false;
-    unbindUnlock();
-    cancelFade();
-    setUI(false);
-    toggleBtn.hidden = true;
-  });
+  // Catch error events that fire after listeners attach
+  audio.addEventListener('error', markUnavailable);
+
+  // Also check immediately in case 404 completed before DOMContentLoaded
+  if (hasMediaFailure()) {
+    markUnavailable();
+    return;
+  }
 
   audio.volume = 0;
 
@@ -121,7 +152,7 @@ export function initAudio() {
     wantPlaying = !isCurrentlyActive;
 
     if (wantPlaying) {
-      attemptPlay(false);
+      attemptPlay(true);
     } else {
       setUI(false);
       fadeTo(0, FADE_OUT_MS, () => {
